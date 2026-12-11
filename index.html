@@ -1,0 +1,2723 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>《魔法勇者：百分數試煉》[基礎篇] | Magic Hero: Percentage Trials [Foundation]</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. 核心變數與 Google Sites 無裁切彈性容器 (嚴禁 overflow: hidden 死鎖)
+       ========================================================================== */
+    :root {
+      --bg-gradient: linear-gradient(145deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+      --card-surface: #ffffff;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+      --amber-500: #f59e0b;
+      --emerald-600: #059669;
+      --rose-600: #e11d48;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--slate-900);
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .kw-nowrap {
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    #app-container {
+      width: 100%;
+      max-width: 1320px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 8px 14px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 畫面受擊震動特效 */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-7px, 4px); }
+      40% { transform: translate(7px, -4px); }
+      60% { transform: translate(-5px, -2px); }
+      80% { transform: translate(5px, 2px); }
+    }
+    .shake-active {
+      animation: screenShake 0.42s ease-in-out;
+    }
+
+    /* ==========================================================================
+       2. 頂部全域功能列 (Top Utility Bar)
+       ========================================================================== */
+    .top-utility-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 38px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 30;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.02rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .utility-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .util-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .util-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .util-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .util-btn.hint-btn {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .util-btn.hint-btn:disabled {
+      background: rgba(148, 163, 184, 0.24);
+      border-color: rgba(148, 163, 184, 0.4);
+      color: #cbd5e1;
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+    .util-btn.quit-btn {
+      background: rgba(244, 63, 94, 0.25);
+      border-color: rgba(251, 113, 133, 0.55);
+      color: #ffe4e6;
+    }
+
+    /* 公式參考浮動卡片 */
+    .formula-popover {
+      position: absolute;
+      top: 44px;
+      right: 0;
+      width: min(500px, 94vw);
+      background: #ffffff;
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      padding: 12px 14px;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .formula-popover.open {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       3. 畫面容器切換
+       ========================================================================== */
+    .screen {
+      display: none;
+      flex: 1;
+      width: 100%;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       4. 首頁資訊區 (Start Screen - 緊湊無裁切排版)
+       ========================================================================== */
+    #start-screen {
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .start-card {
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 12px 32px rgba(10, 12, 32, 0.35);
+      width: 100%;
+      max-width: 860px;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       5. 戰鬥畫面 (Battle Screen - 零劇透設計 + 加大兩段式委託情報)
+       ========================================================================== */
+    #battle-screen {
+      flex-direction: row;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    /* 左側主戰區 (約 62%) */
+    .battle-left-col {
+      flex: 1.75;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* 加大兩段式「委託情報」卡片 (純淨深色高對比考試字體，零彩色底色劇透) */
+    .context-story-box {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-left: 6px solid #1e293b;
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quest-header-tag {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #475569;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quest-line-condition {
+      font-size: clamp(1.06rem, 1.45vw, 1.24rem);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+
+    .quest-line-question {
+      font-size: clamp(1.08rem, 1.48vw, 1.26rem);
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.5;
+      padding-top: 4px;
+      border-top: 1.5px dashed #cbd5e1;
+    }
+
+    /* 三大元素平等輸入面板 (零劇透：刪除填入已知、計算目標、待求目標徽章) */
+    .elements-panel {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .elements-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .el-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 7px 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 62px;
+      transition: all 0.15s ease;
+    }
+    .el-card:hover {
+      border-color: #60a5fa;
+    }
+    .el-card.active-focus {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24);
+    }
+
+    .el-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .whole-100-tag {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    .el-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 3px;
+      min-height: 28px;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 1px;
+    }
+    .el-card.active-focus .el-value-row {
+      border-bottom-color: #2563eb;
+    }
+
+    .el-value-text {
+      font-size: 1.42rem;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.4px;
+    }
+
+    .el-unit-suffix {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #64748b;
+      margin-left: 3px;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .blink-bar {
+      color: #2563eb;
+      font-weight: 900;
+      animation: blinkCursor 1s infinite;
+    }
+    .empty-dash {
+      color: #94a3b8;
+      font-weight: 800;
+    }
+
+    /* 動態比例條 */
+    .ratio-bar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ratio-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: #475569;
+      gap: 6px;
+    }
+    .sanity-warn-badge {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #b45309;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 1px 8px;
+      border-radius: 999px;
+      display: none;
+    }
+    .sanity-warn-badge.visible {
+      display: inline-block;
+    }
+    .ratio-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ratio-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .ratio-fill.warn-amber {
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
+    }
+
+    /* HUD 狀態列 */
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .timer-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 4px 11px;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+    .timer-track {
+      width: 82px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: #22c55e;
+      transition: width 0.25s linear, background 0.25s ease;
+    }
+
+    /* RPG 戰鬥舞台 (橫幅僅顯示第 X 關・試煉戰場，零題型劇透) */
+    .rpg-stage {
+      flex: 1;
+      height: clamp(146px, 23vh, 174px);
+      min-height: 146px;
+      background: linear-gradient(180deg, #1b1846 0%, #2b2467 66%, #161433 100%);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 16px 6px;
+      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .stage-scenery-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .stage-top-banner {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .quest-badge {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid #f59e0b;
+      color: #fde68a;
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 3px 13px;
+      border-radius: 999px;
+    }
+
+    .combatants-arena {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      flex: 1;
+      padding-bottom: 3px;
+    }
+
+    .combatant-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 190px;
+    }
+
+    .hp-card {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 4px 10px;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    .hp-card-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+    .hp-bar-track {
+      width: 100%;
+      height: 6px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: #22c55e;
+      transition: width 0.3s ease;
+    }
+    .hp-bar-fill.monster {
+      background: #ef4444;
+    }
+
+    .sprite-holder {
+      width: clamp(96px, 14vh, 118px);
+      height: clamp(96px, 14vh, 118px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .sprite-holder svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+    }
+
+    @keyframes idleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .sprite-idle {
+      animation: idleFloat 2.4s ease-in-out infinite;
+    }
+
+    @keyframes monsterDefeat {
+      0% { transform: scale(1) rotate(0deg); opacity: 1; }
+      40% { transform: scale(1.15) rotate(-10deg); filter: brightness(2.5); }
+      100% { transform: scale(0) rotate(25deg); opacity: 0; }
+    }
+    .anim-defeat {
+      animation: monsterDefeat 0.55s forwards ease-in;
+    }
+
+    .magic-beam {
+      position: absolute;
+      left: 26%;
+      bottom: 62px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #38bdf8 48%, rgba(56, 189, 248, 0) 75%);
+      box-shadow: 0 0 24px #38bdf8, 0 0 42px #818cf8;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+    @keyframes fireBeam {
+      0% { left: 26%; opacity: 1; transform: scale(0.7); }
+      80% { left: 68%; opacity: 1; transform: scale(1.35); }
+      100% { left: 73%; opacity: 0; transform: scale(1.8); }
+    }
+    .magic-beam.fire {
+      animation: fireBeam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .stage-floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.24), rgba(56, 189, 248, 0.16));
+      border-top: 1.5px solid rgba(129, 140, 248, 0.4);
+      z-index: 2;
+    }
+
+    .success-toast {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      background: rgba(22, 163, 74, 0.96);
+      border: 2px solid #bbf7d0;
+      color: #ffffff;
+      font-size: 1.12rem;
+      font-weight: 900;
+      padding: 10px 22px;
+      border-radius: 999px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      z-index: 15;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .success-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* ==========================================================================
+       6. 右側區域：自訂虛擬鍵盤 (橫向頂部「輸入框＋確認按鈕」並排，絕不裁切底部)
+       ========================================================================== */
+    .battle-right-col {
+      flex: 1.1;
+      max-width: 450px;
+      min-width: 310px;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 20px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(10, 12, 32, 0.35);
+    }
+
+    /* 頂部並排：左側當前欄位輸入顯示 + 右側確認送出按鈕 */
+    .keypad-top-bar {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .keypad-display-box {
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 14px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .keypad-prompt-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      gap: 4px;
+    }
+
+    .keypad-input-readout {
+      font-size: 1.62rem;
+      font-weight: 900;
+      text-align: right;
+      color: #38bdf8;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    .keypad-input-readout .placeholder {
+      color: #94a3b8;
+      font-size: 1.05rem;
+    }
+    .keypad-input-readout .fixed-pct {
+      color: #fbbf24;
+      font-size: 1.48rem;
+    }
+
+    .submit-key-btn {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      border: none;
+      border-bottom: 4px solid #14532d;
+      border-radius: 14px;
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 900;
+      padding: 6px 8px;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .submit-key-btn:disabled {
+      background: #334155;
+      border-bottom-color: #1e293b;
+      color: #cbd5e1;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+    .submit-key-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+
+    /* 4x3 數字鍵盤 + 底部功能列（小數點、清除、下一格 ➔） */
+    .keypad-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(5, minmax(38px, 1fr));
+      gap: 6px;
+    }
+
+    .num-key {
+      background: #ffffff;
+      border: none;
+      border-bottom: 3.5px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 1.38rem;
+      font-weight: 900;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease;
+    }
+    .num-key:active {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+    .num-key.key-clear {
+      background: #FEF9C3;
+      border-bottom-color: #fde047;
+      color: #854d0e;
+      font-size: 0.98rem;
+    }
+    .num-key.key-back {
+      background: #FCE7F3;
+      border-bottom-color: #f9a8d4;
+      color: #9d174d;
+      font-size: 1.25rem;
+    }
+    .num-key.key-next {
+      background: #dbeafe;
+      border-bottom-color: #93c5fd;
+      color: #1e40af;
+      font-size: 0.96rem;
+      grid-column: span 2;
+    }
+
+    /* ==========================================================================
+       7. 高對比上下直式分數排版 (Stacked Vertical Fraction)
+       ========================================================================== */
+    .v-frac-equation {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px 14px;
+      background: #ffffff;
+      border: 1.5px solid #fda4af;
+      border-radius: 10px;
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .v-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.15;
+    }
+    .v-frac-num {
+      padding: 0 8px 3px;
+      border-bottom: 3px solid #0f172a;
+      color: #1d4ed8;
+      font-size: 1.28rem;
+      font-weight: 900;
+    }
+    .v-frac-den {
+      padding: 3px 8px 0;
+      color: #7e22ce;
+      font-size: 1.28rem;
+      font-weight: 900;
+    }
+    .v-frac-ans {
+      color: #15803d;
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+
+    /* ==========================================================================
+       8. Google Sites 矮視口自適應 (@media (max-height: 660px)) 與 iPad 直向適應
+       ========================================================================== */
+    @media (max-height: 660px) and (min-width: 921px) {
+      #app-container {
+        padding: 4px 10px 6px;
+      }
+      .top-utility-bar {
+        min-height: 32px;
+        margin-bottom: 4px;
+      }
+      .start-card {
+        padding: 10px 16px;
+        gap: 7px;
+      }
+      .context-story-box {
+        padding: 8px 12px;
+        gap: 4px;
+      }
+      .quest-line-condition, .quest-line-question {
+        font-size: 0.96rem;
+        line-height: 1.38;
+      }
+      .elements-panel {
+        padding: 6px 10px;
+        gap: 5px;
+      }
+      .el-card {
+        min-height: 52px;
+        padding: 5px 8px;
+      }
+      .el-value-text {
+        font-size: 1.22rem;
+      }
+      .rpg-stage {
+        height: 146px;
+        min-height: 146px;
+        padding: 6px 12px 4px;
+      }
+      .sprite-holder {
+        width: 98px;
+        height: 98px;
+      }
+      .battle-right-col {
+        padding: 8px;
+        gap: 6px;
+      }
+      .keypad-grid {
+        grid-template-rows: repeat(5, 36px);
+        gap: 5px;
+      }
+      .num-key {
+        font-size: 1.24rem;
+      }
+    }
+
+    /* iPad 直向 (Portrait, max-width: 920px)：均衡填滿直向螢幕、放大舞台與觸控鍵盤 */
+    @media (max-width: 920px) {
+      #app-container {
+        padding: 8px 12px 14px;
+        justify-content: space-between;
+      }
+      #battle-screen {
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .battle-left-col {
+        flex: 1;
+        gap: 8px;
+      }
+      .context-story-box {
+        padding: 12px 15px;
+      }
+      .quest-line-condition, .quest-line-question {
+        font-size: 1.08rem;
+      }
+      .rpg-stage {
+        flex: 1;
+        height: clamp(220px, 28vh, 260px);
+        min-height: 220px;
+        padding: 10px 16px 8px;
+      }
+      .combatant-box {
+        width: 210px;
+      }
+      .sprite-holder {
+        width: clamp(165px, 20vh, 195px);
+        height: clamp(165px, 20vh, 195px);
+      }
+      .battle-right-col {
+        flex: none;
+        max-width: 100%;
+        width: 100%;
+        padding: 12px;
+        gap: 8px;
+      }
+      .keypad-grid {
+        grid-template-rows: repeat(5, 52px);
+        gap: 7px;
+      }
+      .num-key {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-container">
+    <!-- 頂部全域功能列 -->
+    <header class="top-utility-bar">
+      <div class="brand-mini">
+        <span>⚔️ <span data-i18n="gameTitle">魔法勇者：百分數試煉</span></span>
+        <span class="brand-badge" data-i18n="editionBadge">基礎篇</span>
+      </div>
+
+      <div class="utility-actions">
+        <button type="button" class="util-btn hint-btn" id="btn-formula-hint" style="display:none;" onclick="toggleFormulaPopover()">
+          <span id="hint-icon">💡</span> <span data-i18n="hintBtnText">公式提示</span>
+        </button>
+        <button type="button" class="util-btn quit-btn" id="btn-home-top" style="display:none;" onclick="requestQuitToHome()">
+          🏠 <span data-i18n="homeBtnText">返回主選單</span>
+        </button>
+        <button type="button" class="util-btn" id="btn-sound-toggle" onclick="toggleSound()">
+          🔊
+        </button>
+        <button type="button" class="util-btn" id="btn-lang-toggle" onclick="toggleLanguage()">
+          🌐 中文 / English
+        </button>
+      </div>
+
+      <!-- 公式提示折疊浮動卡片 (僅不限時練習版可用) -->
+      <div class="formula-popover" id="formula-popover">
+        <div class="flex justify-between items-center font-black text-amber-900 border-b border-amber-200 pb-1 text-sm">
+          <span>🔮 <span data-i18n="formulasHeader">三大元素魔法公式</span></span>
+          <button type="button" onclick="toggleFormulaPopover()" class="border-none bg-transparent font-black cursor-pointer text-slate-500 text-base">✕</button>
+        </div>
+        <div class="flex flex-col gap-1.5" id="popover-formula-list"></div>
+      </div>
+    </header>
+
+    <!-- ========================================================================
+         1. 首頁資訊區 (Start Screen)
+         ======================================================================== -->
+    <main id="start-screen" class="screen active">
+      <div class="start-card">
+        <div class="text-center">
+          <h1 class="text-2xl sm:text-3xl font-black text-indigo-700 tracking-wide" data-i18n="heroMainTitle">《魔法勇者：百分數試煉》[基礎篇]</h1>
+          <p class="text-sm font-bold text-slate-500 mt-1" data-i18n="heroSubtitle">閱讀委託情報，自主拆解「整體 (Whole)、百分數 (Percentage)、部分 (Part)」，迎戰 10 關試煉魔物！</p>
+        </div>
+
+        <!-- 個人最佳成績徽章列 -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 flex items-center justify-between text-sm font-extrabold text-slate-700">
+            <span>⏱️ <span data-i18n="bestTimedLabel">限時挑戰最高分</span></span>
+            <span class="text-lg font-black text-indigo-600" id="best-timed-val">0</span>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 flex items-center justify-between text-sm font-extrabold text-slate-700">
+            <span>🧘 <span data-i18n="bestPracticeLabel">不限時練習最高分</span></span>
+            <span class="text-lg font-black text-indigo-600" id="best-practice-val">0</span>
+          </div>
+        </div>
+
+        <!-- 三大元素魔法公式卡片 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col gap-2">
+          <div class="text-sm font-black text-slate-800 flex items-center gap-1.5">
+            🔮 <span data-i18n="formulasHeader">三大元素魔法公式</span>
+          </div>
+          <div class="flex flex-col gap-1.5" id="home-formula-list"></div>
+        </div>
+
+        <!-- 雙模式分段切換器 -->
+        <div class="grid grid-cols-2 bg-slate-200 p-1 rounded-2xl gap-1" role="tablist">
+          <button type="button" class="mode-seg-btn active py-2 px-3 rounded-xl text-sm sm:text-base font-black text-indigo-700 bg-white shadow-sm cursor-pointer transition" id="seg-timed" onclick="selectMode('timed')">
+            ⏱️ <span data-i18n="modeTimed">限時挑戰版</span>
+          </button>
+          <button type="button" class="mode-seg-btn py-2 px-3 rounded-xl text-sm sm:text-base font-black text-slate-700 bg-transparent cursor-pointer transition" id="seg-practice" onclick="selectMode('practice')">
+            🧘 <span data-i18n="modePractice">不限時練習版</span>
+          </button>
+        </div>
+
+        <!-- 動態任務簡報區 -->
+        <div class="bg-blue-50 border-l-4 border-blue-500 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-blue-950 leading-relaxed" id="dynamic-briefing"></div>
+
+        <!-- 開始按鈕 -->
+        <button type="button" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white border-none rounded-2xl py-3.5 px-5 text-lg font-black tracking-wider cursor-pointer shadow-lg active:scale-[0.99] transition" onclick="startGame()">
+          ⚔️ <span data-i18n="startBtn">進入遊戲</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- ========================================================================
+         2. 戰鬥畫面 (Battle Screen)
+         ======================================================================== -->
+    <section id="battle-screen" class="screen">
+      <!-- 左側主戰區 -->
+      <div class="battle-left-col">
+        <!-- 1. 加大兩段式 HKDSE 公開試標準設問「委託情報」 -->
+        <div class="context-story-box" id="context-story-box"></div>
+
+        <!-- 2. 三大元素平等輸入面板 (零劇透：刪除填入已知、計算目標、待求目標徽章) -->
+        <div class="elements-panel">
+          <div class="elements-cards-grid">
+            <!-- 整體 (Whole) -->
+            <div class="el-card" id="card-whole" onclick="selectElementSlot('whole')">
+              <div class="el-title">
+                <span class="kw-nowrap" data-i18n="labelWhole">整體 (Whole)</span>
+                <span class="whole-100-tag">(100%)</span>
+              </div>
+              <div class="el-value-row">
+                <span class="el-value-text" id="val-whole"></span>
+              </div>
+            </div>
+
+            <!-- 百分數 (Percentage) - 保留固定 % 單位符號防呆 -->
+            <div class="el-card" id="card-percentage" onclick="selectElementSlot('percentage')">
+              <div class="el-title">
+                <span class="kw-nowrap" data-i18n="labelPercentage">百分數 (Percentage)</span>
+              </div>
+              <div class="el-value-row">
+                <span class="el-value-text" id="val-percentage"></span>
+                <span class="el-unit-suffix">%</span>
+              </div>
+            </div>
+
+            <!-- 部分 (Part) -->
+            <div class="el-card" id="card-part" onclick="selectElementSlot('part')">
+              <div class="el-title">
+                <span class="kw-nowrap" data-i18n="labelPart">部分 (Part)</span>
+              </div>
+              <div class="el-value-row">
+                <span class="el-value-text" id="val-part"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 動態比例條 -->
+          <div class="ratio-bar-section">
+            <div class="ratio-bar-meta">
+              <span id="ratio-bar-label">📏 部分佔整體比例條</span>
+              <span class="sanity-warn-badge" id="sanity-warn-badge" data-i18n="sanityWarn">⚠️ 部分大於整體（超過 100%）</span>
+            </div>
+            <div class="ratio-track">
+              <div class="ratio-fill" id="ratio-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HUD 狀態列 -->
+        <div class="hud-bar">
+          <div class="hud-group">
+            <div class="hud-pill">
+              🏰 <span data-i18n="stageLabel">關卡</span>: <span id="hud-stage">1/10</span>
+            </div>
+            <div class="hud-pill">
+              ⭐ <span data-i18n="scoreLabel">得分</span>: <span id="hud-score">100</span>
+            </div>
+            <div class="hud-pill">
+              🔥 <span data-i18n="comboLabel">連擊</span>: <span id="hud-combo">0</span>
+            </div>
+            <div class="hud-pill">
+              ⏳ <span id="hud-elapsed">00:00</span>
+            </div>
+          </div>
+
+          <div class="timer-wrapper" id="timer-wrapper">
+            <span>⏱️</span>
+            <div class="timer-track">
+              <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <span id="timer-text">60s</span>
+          </div>
+        </div>
+
+        <!-- 3. RPG 戰鬥舞台 (橫幅僅顯示第 X 關・試煉戰場，零題型劇透) -->
+        <div class="rpg-stage" id="rpg-stage">
+          <svg class="stage-scenery-bg" viewBox="0 0 800 300" preserveAspectRatio="none">
+            <defs>
+              <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fde68a" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="660" cy="58" r="46" fill="url(#moonGlow)" />
+            <circle cx="660" cy="58" r="16" fill="#fef3c7" opacity="0.85" />
+            <circle cx="95" cy="45" r="2.2" fill="#e0e7ff" opacity="0.8" />
+            <circle cx="210" cy="30" r="1.8" fill="#fde68a" opacity="0.9" />
+            <circle cx="340" cy="55" r="2.5" fill="#c7d2fe" opacity="0.7" />
+            <circle cx="480" cy="28" r="2" fill="#fef08a" opacity="0.85" />
+            <polygon points="0,275 130,130 280,275" fill="#17153b" opacity="0.75" />
+            <polygon points="190,275 370,110 560,275" fill="#1e1b4b" opacity="0.85" />
+            <polygon points="460,275 640,125 800,275" fill="#17153b" opacity="0.8" />
+            <ellipse cx="215" cy="274" rx="105" ry="14" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="8 5" />
+            <ellipse cx="585" cy="274" rx="110" ry="15" fill="rgba(244, 63, 94, 0.22)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="8 5" />
+          </svg>
+
+          <div class="stage-top-banner">
+            <span class="quest-badge" id="quest-banner">第 1 關・試煉戰場</span>
+          </div>
+
+          <div class="combatants-arena">
+            <!-- 魔法勇者 -->
+            <div class="combatant-box">
+              <div class="hp-card">
+                <div class="hp-card-top">
+                  <span data-i18n="heroName">魔法勇者</span>
+                  <span id="hero-hp-text">100%</span>
+                </div>
+                <div class="hp-bar-track">
+                  <div class="hp-bar-fill" id="hero-hp-bar"></div>
+                </div>
+              </div>
+              <div class="sprite-holder sprite-idle" id="hero-sprite-box"></div>
+            </div>
+
+            <!-- 魔法攻擊光波 -->
+            <div class="magic-beam" id="magic-beam"></div>
+
+            <!-- 關卡魔物 -->
+            <div class="combatant-box">
+              <div class="hp-card">
+                <div class="hp-card-top">
+                  <span id="monster-name">森林史萊姆</span>
+                  <span id="monster-hp-text">100%</span>
+                </div>
+                <div class="hp-bar-track">
+                  <div class="hp-bar-fill monster" id="monster-hp-bar"></div>
+                </div>
+              </div>
+              <div class="sprite-holder sprite-idle" id="monster-sprite-box"></div>
+            </div>
+          </div>
+
+          <div class="stage-floor"></div>
+          <div class="success-toast" id="success-toast">⚔️ 命中要害！</div>
+        </div>
+      </div>
+
+      <!-- 右側虛擬觸控鍵盤區 (含頂部並排確認鍵與「下一格 ➔」單手跳格鍵) -->
+      <aside class="battle-right-col">
+        <div class="keypad-top-bar">
+          <div class="keypad-display-box">
+            <div class="keypad-prompt-label">
+              <span id="keypad-target-prompt">正在填寫：整體 (Whole)</span>
+              <span id="keypad-stage-tag" style="color:#fbbf24;">Lv.1</span>
+            </div>
+            <div class="keypad-input-readout" id="keypad-readout">
+              <span class="placeholder">—</span>
+            </div>
+          </div>
+
+          <button type="button" class="submit-key-btn" id="btn-submit-answer" onclick="submitAnswer()" disabled>
+            <span id="submit-btn-icon">🔒</span>
+            <span id="submit-btn-text">請填妥三項數值</span>
+          </button>
+        </div>
+
+        <div class="keypad-grid">
+          <button type="button" class="num-key" onclick="pressDigit('1')">1</button>
+          <button type="button" class="num-key" onclick="pressDigit('2')">2</button>
+          <button type="button" class="num-key" onclick="pressDigit('3')">3</button>
+          <button type="button" class="num-key" onclick="pressDigit('4')">4</button>
+          <button type="button" class="num-key" onclick="pressDigit('5')">5</button>
+          <button type="button" class="num-key" onclick="pressDigit('6')">6</button>
+          <button type="button" class="num-key" onclick="pressDigit('7')">7</button>
+          <button type="button" class="num-key" onclick="pressDigit('8')">8</button>
+          <button type="button" class="num-key" onclick="pressDigit('9')">9</button>
+          <button type="button" class="num-key" onclick="pressDecimal()">.</button>
+          <button type="button" class="num-key" onclick="pressDigit('0')">0</button>
+          <button type="button" class="num-key key-back" onclick="backspaceInput()">⌫</button>
+          <button type="button" class="num-key key-clear" onclick="clearInput()" data-i18n="keyClear">清除</button>
+          <button type="button" class="num-key key-next" onclick="advanceNextSlot()" data-i18n="keyNext">下一格 ➔</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ========================================================================
+         3. 通關結算與任務失敗畫面 (Result Screen - 含教師批改戰況摘要)
+         ======================================================================== -->
+    <section id="result-screen" class="screen items-center justify-center py-1">
+      <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl p-4 sm:p-6 flex flex-col items-center gap-3 text-center">
+        <div class="flex flex-col items-center gap-1">
+          <div id="result-hero-svg" class="w-28 h-28"></div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-wide" id="result-title">PERFECT CLEAR!</h2>
+          <p class="text-xs sm:text-sm font-extrabold text-slate-600" id="result-subtitle"></p>
+        </div>
+
+        <div class="w-full bg-red-50 border border-red-200 rounded-xl p-2.5 text-sm font-extrabold text-red-900 hidden" id="gameover-formula-reminder"></div>
+
+        <!-- 三大題型掌握度星級診斷列 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full" id="mastery-grid"></div>
+
+        <!-- 冒險者紀錄欄 & 教師批改戰況摘要 -->
+        <div class="w-full bg-slate-100 border border-slate-300 rounded-2xl p-3 flex flex-col gap-2.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="bg-white rounded-xl p-2 border border-slate-200">
+              <div class="text-xs text-slate-500 font-bold" data-i18n="recModeLabel">挑戰模式</div>
+              <div class="text-sm sm:text-base font-black text-slate-900" id="rec-mode-val">⏱️ 限時挑戰</div>
+            </div>
+            <div class="bg-white rounded-xl p-2 border border-slate-200">
+              <div class="text-xs text-slate-500 font-bold" data-i18n="recScoreLabel">最終得分</div>
+              <div class="text-sm sm:text-base font-black text-blue-600" id="rec-score-val">0</div>
+            </div>
+            <div class="bg-white rounded-xl p-2 border border-slate-200">
+              <div class="text-xs text-slate-500 font-bold" data-i18n="recTimeLabel">總耗時</div>
+              <div class="text-sm sm:text-base font-black text-slate-900" id="rec-time-val">00:00</div>
+            </div>
+            <div class="bg-white rounded-xl p-2 border border-slate-200">
+              <div class="text-xs text-slate-500 font-bold" data-i18n="recComboLabel">最高連擊</div>
+              <div class="text-sm sm:text-base font-black text-amber-600" id="rec-combo-val">0</div>
+            </div>
+          </div>
+
+          <!-- 教師檢核總覽（戰況摘要） -->
+          <div class="bg-white border border-indigo-200 rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-extrabold text-slate-800" id="battle-log-summary"></div>
+
+          <!-- 學生班別／座號／姓名輸入框 -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+            <label for="student-name-input" class="text-xs sm:text-sm font-extrabold text-slate-700 whitespace-nowrap" data-i18n="studentInfoLabel">📝 班別／座號／姓名：</label>
+            <input type="text" id="student-name-input" class="flex-1 border-2 border-slate-300 focus:border-indigo-500 focus:outline-none rounded-xl px-3 py-1.5 text-sm font-bold text-slate-900 bg-white" data-i18n-placeholder="studentInfoPlaceholder" placeholder="例：1A (12) 陳大文（方便截圖繳交功課）" />
+          </div>
+        </div>
+
+        <button type="button" class="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white border-none rounded-2xl py-3 px-9 text-base sm:text-lg font-black cursor-pointer shadow-lg active:scale-95 transition" onclick="startGame()">
+          🔁 <span id="play-again-text" data-i18n="playAgainBtn">再玩一次</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         4. 自訂 CSS 彈窗 (三層錯題診斷 & 中途退出確認，零原生 confirm/alert)
+         ======================================================================== -->
+    <div class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50" id="error-modal-overlay">
+      <div class="bg-white rounded-3xl w-full max-w-lg p-5 sm:p-6 shadow-2xl border-t-8 border-rose-600 flex flex-col gap-3" id="error-dialog-card">
+        <div class="text-lg sm:text-xl font-black text-rose-700 flex items-center gap-2" id="error-dialog-header">
+          <span id="error-dialog-icon">💥</span>
+          <span id="error-dialog-title-text">攻擊偏離！勇者能量 -20%</span>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed" id="error-formula-detail"></div>
+        <div class="bg-amber-50 border-l-4 border-amber-400 rounded-xl p-3 text-xs sm:text-sm font-extrabold text-amber-900 leading-relaxed" id="error-calc-tip"></div>
+        <button type="button" class="w-full bg-gradient-to-r from-rose-600 to-pink-600 text-white border-none rounded-2xl py-3 font-black text-base cursor-pointer disabled:opacity-50" id="btn-retry-question" onclick="confirmRetryQuestion()">
+          🔄 <span id="retry-btn-label" data-i18n="retryBtn">繼續挑戰（同題型新數字）</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50" id="quit-confirm-overlay">
+      <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border-t-8 border-amber-500 flex flex-col gap-3 text-center">
+        <div class="text-xl font-black text-slate-900">🏠 <span data-i18n="quitModalTitle">確定要返回主選單嗎？</span></div>
+        <div class="text-sm font-bold text-slate-600 leading-relaxed" data-i18n="quitModalDesc">中途退出將會放棄目前關卡進度與本局得分，確定要離開試煉嗎？</div>
+        <div class="grid grid-cols-2 gap-3 mt-1">
+          <button type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-800 border-none rounded-xl py-2.5 font-black text-sm cursor-pointer" onclick="cancelQuitToHome()" data-i18n="quitModalCancel">繼續挑戰</button>
+          <button type="button" class="bg-rose-600 hover:bg-rose-700 text-white border-none rounded-xl py-2.5 font-black text-sm cursor-pointer" onclick="confirmQuitToHome()" data-i18n="quitModalOk">確認退出</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 安全儲存容錯模組 (SafeStorage - Google Sites 沙盒與無痕瀏覽記憶體備援)
+       ========================================================================== */
+    const SafeStorage = {
+      memoryStore: {},
+      getItem(key) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : (Object.prototype.hasOwnProperty.call(this.memoryStore, key) ? this.memoryStore[key] : null);
+        } catch (err) {
+          return Object.prototype.hasOwnProperty.call(this.memoryStore, key) ? this.memoryStore[key] : null;
+        }
+      },
+      setItem(key, value) {
+        const strVal = String(value);
+        this.memoryStore[key] = strVal;
+        try {
+          window.localStorage.setItem(key, strVal);
+        } catch (err) {
+          // 跨網域沙盒阻擋 localStorage 時靜默切換記憶體儲存
+        }
+      }
+    };
+
+    /* ==========================================================================
+       2. Web Audio API 內建音效合成器 (無外部音檔依賴)
+       ========================================================================== */
+    const sfx = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playTone(freq, type, duration, offset = 0, vol = 0.15) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + offset;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+      click() { this.playTone(540, 'sine', 0.055, 0, 0.1); },
+      switchSlot() { this.playTone(680, 'sine', 0.065, 0, 0.11); },
+      formatWarn() { this.playTone(440, 'triangle', 0.12, 0, 0.14); this.playTone(520, 'triangle', 0.14, 0.1, 0.14); },
+      correct() {
+        this.playTone(523.25, 'triangle', 0.12, 0, 0.18);
+        this.playTone(659.25, 'triangle', 0.12, 0.08, 0.18);
+        this.playTone(783.99, 'triangle', 0.22, 0.16, 0.2);
+      },
+      combo() {
+        this.playTone(587.33, 'sine', 0.1, 0, 0.18);
+        this.playTone(783.99, 'sine', 0.1, 0.07, 0.18);
+        this.playTone(1046.5, 'triangle', 0.28, 0.14, 0.22);
+      },
+      wrong() {
+        this.playTone(220, 'sawtooth', 0.18, 0, 0.18);
+        this.playTone(165, 'sawtooth', 0.28, 0.14, 0.2);
+      },
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.11, 0.22, 0.33, 0.5, 0.64];
+        notes.forEach((n, idx) => this.playTone(n, 'triangle', 0.25, times[idx], 0.2));
+      },
+      gameover() {
+        [392, 349.23, 329.63, 261.63].forEach((n, idx) => this.playTone(n, 'sawtooth', 0.28, idx * 0.18, 0.15));
+      }
+    };
+
+    /* ==========================================================================
+       3. 雙語字典 (嚴格遵循 HKDSE 公開試標準設問，零問號 ?)
+       ========================================================================== */
+    const I18N = {
+      zh: {
+        gameTitle: '魔法勇者：百分數試煉',
+        editionBadge: '基礎篇',
+        heroMainTitle: '《魔法勇者：百分數試煉》[基礎篇]',
+        heroSubtitle: '閱讀委託情報，自主拆解「整體 (Whole)、百分數 (Percentage)、部分 (Part)」，迎戰 10 關試煉魔物！',
+        bestTimedLabel: '限時挑戰最高分',
+        bestPracticeLabel: '不限時練習最高分',
+        formulasHeader: '三大元素魔法公式',
+        tagPart: '求部分',
+        tagPct: '求百分數',
+        tagWhole: '求整體',
+        formulaPartHTML: '<span class="kw-nowrap">部分 (Part)</span> = <span class="kw-nowrap">整體 (Whole)</span> × <span class="kw-nowrap">百分數 (Percentage)</span>',
+        formulaPctHTML: '<span class="kw-nowrap">百分數 (Percentage)</span> = <span class="kw-nowrap">部分 (Part)</span> ÷ <span class="kw-nowrap">整體 (Whole)</span> × 100%',
+        formulaWholeHTML: '<span class="kw-nowrap">整體 (Whole)</span> = <span class="kw-nowrap">部分 (Part)</span> ÷ <span class="kw-nowrap">百分數 (Percentage)</span>',
+        modeTimed: '限時挑戰版',
+        modePractice: '不限時練習版',
+        briefingTimed: '⏱️ <b>限時挑戰規則：</b>基礎底分 100 分，每題答對 +50 分；<b>每題限時 60 秒，若於 20 秒內極速答對額外觸發 +20 分速度加成</b>！自行判斷題幹中的已知條件與待求目標，填妥三項數值後確認送出（累計 5 次錯誤任務失敗，公式提示已鎖定）。',
+        briefingPractice: '🧘 <b>不限時練習規則：</b>取消倒數壓力，適合搭配計算機穩健讀題拆解（基礎底分 100 分 + 每題答對 +50 分，不設速度加成）。自行找出題幹已知數值並計算餘下未知項，可隨時點擊右上角「💡 公式提示」查閱公式。',
+        startBtn: '進入遊戲',
+        hintBtnText: '公式提示',
+        homeBtnText: '返回主選單',
+        quitModalTitle: '確定要返回主選單嗎？',
+        quitModalDesc: '中途退出將會放棄目前關卡進度與本局得分，確定要離開試煉嗎？',
+        quitModalCancel: '繼續挑戰',
+        quitModalOk: '確認退出',
+        questBriefTag: '📋 委託情報（請先從題意找出兩個已知條件，再計算餘下未知量）',
+        labelWhole: '整體 (Whole)',
+        labelPercentage: '百分數 (Percentage)',
+        labelPart: '部分 (Part)',
+        sanityWarn: '⚠️ 部分大於整體（超過 100%）',
+        ratioActiveLabel: '📏 部分佔整體比例條',
+        ratioFadedLabel: '🛡️ 高階試煉（鷹架漸撤：送出答案後才揭曉比例條）',
+        stageLabel: '關卡',
+        scoreLabel: '得分',
+        comboLabel: '連擊',
+        heroName: '魔法勇者',
+        questBanner: (st) => `第 ${st} 關・試煉戰場`,
+        promptPrefix: '正在填寫：',
+        keyClear: '清除',
+        keyNext: '下一格 ➔',
+        submitLockedText: '請填妥三項數值',
+        submitReadyText: '確認送出',
+        errorDialogTitle: '攻擊偏離！勇者能量 -20%',
+        errorDialogMisplacedTitle: '讀題診斷！勇者能量 -20%',
+        formatDialogTitle: '輸入格式小提醒（本次不扣能量）',
+        retryBtn: '繼續挑戰（同題型新數字）',
+        retryFormatBtn: '返回修改百分數欄位',
+        hitNormal: '⚔️ 命中要害！+50 分',
+        hitSpeed: '⚡ 極速神算！+50 分 (+20 速度加成)',
+        timeoutMsg: '⏰ 時間到！魔法詠唱超時，能量 -20%',
+        perfectTitle: 'PERFECT CLEAR!',
+        perfectSub: '特別形態勇者（金色聖光／傳說形態）— 滿血零失誤通關！',
+        clearedTitle: 'STAGE CLEARED!',
+        clearedSub: '標準形態勇者（堅毅戰損形態）— 成功通過全部 10 關試煉！',
+        gameoverTitle: '魔力暫時耗盡！',
+        gameoverSub: '勇者需要稍作整頓，檢視下方公式提示後再重新出發吧！',
+        recModeLabel: '挑戰模式',
+        recScoreLabel: '最終得分',
+        recTimeLabel: '總耗時',
+        recComboLabel: '最高連擊',
+        studentInfoLabel: '📝 班別／座號／姓名：',
+        studentInfoPlaceholder: '例：1A (12) 陳大文（方便截圖繳交功課）',
+        playAgainBtn: '再玩一次',
+        retryAllBtn: '重新挑戰（從第 1 關再戰）',
+        masteryTitles: {
+          part: '第 1–4 關：求部分 (Part)',
+          percentage: '第 5–7 關：求百分數 (Percentage)',
+          whole: '第 8–10 關：求整體 (Whole)'
+        }
+      },
+      en: {
+        gameTitle: 'Magic Hero: Percentage Trials',
+        editionBadge: 'Foundation',
+        heroMainTitle: 'Magic Hero: Percentage Trials [Foundation]',
+        heroSubtitle: 'Read the mission brief, identify Whole, Percentage, and Part on your own, and defeat 10 trial monsters!',
+        bestTimedLabel: 'Timed Mode Best',
+        bestPracticeLabel: 'Practice Mode Best',
+        formulasHeader: 'Three Core Magic Formulas',
+        tagPart: 'Find Part',
+        tagPct: 'Find Percentage',
+        tagWhole: 'Find Whole',
+        formulaPartHTML: '<span class="kw-nowrap">Part</span> = <span class="kw-nowrap">Whole</span> × <span class="kw-nowrap">Percentage</span>',
+        formulaPctHTML: '<span class="kw-nowrap">Percentage</span> = <span class="kw-nowrap">Part</span> ÷ <span class="kw-nowrap">Whole</span> × 100%',
+        formulaWholeHTML: '<span class="kw-nowrap">Whole</span> = <span class="kw-nowrap">Part</span> ÷ <span class="kw-nowrap">Percentage</span>',
+        modeTimed: 'Timed Challenge',
+        modePractice: 'Untimed Practice',
+        briefingTimed: '⏱️ <b>Timed Challenge Rules:</b> Base score 100 pts, +50 pts per hit. <b>60s per question; answer within 20s for a +20 pts Speed Bonus</b>! Identify the two given values and compute the unknown value before submitting (5 mistakes = Mission Failed; hints locked).',
+        briefingPractice: '🧘 <b>Untimed Practice Rules:</b> No countdown pressure—ideal for practicing with a calculator (100 base pts + 50 pts per hit, no speed bonus). Extract the given numbers from the brief, calculate the unknown, and use "💡 Formula Hint" anytime.',
+        startBtn: 'Start Game',
+        hintBtnText: 'Formula Hint',
+        homeBtnText: 'Quit',
+        quitModalTitle: 'Return to Main Menu?',
+        quitModalDesc: 'Quitting mid-trial will forfeit your current stage progress and score. Are you sure?',
+        quitModalCancel: 'Keep Playing',
+        quitModalOk: 'Confirm Quit',
+        questBriefTag: '📋 Quest Briefing (Identify the 2 given values from the text, then compute the unknown)',
+        labelWhole: 'Whole',
+        labelPercentage: 'Percentage',
+        labelPart: 'Part',
+        sanityWarn: '⚠️ Part > Whole (Over 100%)',
+        ratioActiveLabel: '📏 Part-to-Whole Ratio Bar',
+        ratioFadedLabel: '🛡️ Advanced Trial (Scaffolding Faded: Revealed after Submit)',
+        stageLabel: 'Stage',
+        scoreLabel: 'Score',
+        comboLabel: 'Combo',
+        heroName: 'Magic Hero',
+        questBanner: (st) => `Stage ${st} · Trial Arena`,
+        promptPrefix: 'Editing: ',
+        keyClear: 'Clear',
+        keyNext: 'Next ➔',
+        submitLockedText: 'Fill All 3 Values',
+        submitReadyText: 'Submit Attack',
+        errorDialogTitle: 'Attack Missed! Hero HP -20%',
+        errorDialogMisplacedTitle: 'Reading Check! Hero HP -20%',
+        formatDialogTitle: 'Format Reminder (No HP Penalty)',
+        retryBtn: 'Continue (New Numbers)',
+        retryFormatBtn: 'Back to Edit Percentage',
+        hitNormal: '⚔️ Direct Hit! +50 pts',
+        hitSpeed: '⚡ Lightning Calc! +50 pts (+20 Speed Bonus)',
+        timeoutMsg: '⏰ Time Up! Spell delayed, HP -20%',
+        perfectTitle: 'PERFECT CLEAR!',
+        perfectSub: 'Special Hero Form (Golden Radiance / Legendary Form) — Flawless Victory!',
+        clearedTitle: 'STAGE CLEARED!',
+        clearedSub: 'Standard Hero Form (Battle-Hardened Form) — All 10 Stages Cleared!',
+        gameoverTitle: 'Mana Temporarily Depleted!',
+        gameoverSub: 'Review the formula tip below and challenge the trial again!',
+        recModeLabel: 'Mode',
+        recScoreLabel: 'Final Score',
+        recTimeLabel: 'Total Time',
+        recComboLabel: 'Max Combo',
+        studentInfoLabel: '📝 Class / No. / Name:',
+        studentInfoPlaceholder: 'e.g. 1A (12) Alex Chan (for homework screenshot)',
+        playAgainBtn: 'Play Again',
+        retryAllBtn: 'Retry from Stage 1',
+        masteryTitles: {
+          part: 'Stages 1–4: Find Part',
+          percentage: 'Stages 5–7: Find Percentage',
+          whole: 'Stages 8–10: Find Whole'
+        }
+      }
+    };
+
+    /* ==========================================================================
+       4. 10 關專屬精細 SVG 魔物與勇者立繪 (無外部圖片依賴)
+       ========================================================================== */
+    const MONSTERS = [
+      {
+        zh: '森林史萊姆', en: 'Forest Slime',
+        svg: `<svg viewBox="0 0 120 120">
+          <ellipse cx="60" cy="106" rx="44" ry="9" fill="rgba(0,0,0,0.35)"/>
+          <path d="M18 90 C18 44, 38 24, 60 24 C82 24, 102 44, 102 90 C102 102, 18 102, 18 90 Z" fill="#22c55e" stroke="#14532d" stroke-width="3.5"/>
+          <path d="M32 46 Q44 34 56 42" stroke="#86efac" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="44" cy="64" r="8" fill="#ffffff"/><circle cx="46" cy="64" r="4" fill="#0f172a"/>
+          <circle cx="76" cy="64" r="8" fill="#ffffff"/><circle cx="74" cy="64" r="4" fill="#0f172a"/>
+          <path d="M50 80 Q60 88 70 80" stroke="#14532d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        zh: '哥布林斥候', en: 'Goblin Scout',
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="10,48 34,36 30,62" fill="#65a30d" stroke="#365314" stroke-width="3"/>
+          <polygon points="110,48 86,36 90,62" fill="#65a30d" stroke="#365314" stroke-width="3"/>
+          <circle cx="60" cy="60" r="30" fill="#84cc16" stroke="#365314" stroke-width="3.5"/>
+          <path d="M34 40 Q60 24 86 40" fill="#b45309" stroke="#78350f" stroke-width="2.5"/>
+          <circle cx="48" cy="58" r="6" fill="#fef08a"/><circle cx="48" cy="58" r="3" fill="#0f172a"/>
+          <circle cx="72" cy="58" r="6" fill="#fef08a"/><circle cx="72" cy="58" r="3" fill="#0f172a"/>
+          <path d="M46 76 L54 71 L60 76 L66 71 L74 76" stroke="#365314" stroke-width="3" fill="none"/>
+        </svg>`
+      },
+      {
+        zh: '岩石魔像', en: 'Stone Golem',
+        svg: `<svg viewBox="0 0 120 120">
+          <rect x="26" y="28" width="68" height="72" rx="14" fill="#64748b" stroke="#1e293b" stroke-width="4"/>
+          <polygon points="36,28 46,12 58,28" fill="#38bdf8"/><polygon points="64,28 76,12 86,28" fill="#38bdf8"/>
+          <rect x="38" y="48" width="16" height="8" rx="3" fill="#38bdf8"/><rect x="66" y="48" width="16" height="8" rx="3" fill="#38bdf8"/>
+          <path d="M42 78 L52 72 L60 78 L68 72 L78 78" stroke="#0f172a" stroke-width="4" fill="none"/>
+        </svg>`
+      },
+      {
+        zh: '暗影蝙蝠', en: 'Shadow Bat',
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M6 48 Q28 22 44 54 Q26 64 6 48 Z" fill="#7c3aed" stroke="#3b0764" stroke-width="3"/>
+          <path d="M114 48 Q92 22 76 54 Q94 64 114 48 Z" fill="#7c3aed" stroke="#3b0764" stroke-width="3"/>
+          <circle cx="60" cy="62" r="26" fill="#5b21b6" stroke="#2e1065" stroke-width="3.5"/>
+          <polygon points="44,40 48,22 55,38" fill="#f59e0b"/><polygon points="76,40 72,22 65,38" fill="#f59e0b"/>
+          <circle cx="50" cy="58" r="5.5" fill="#fde047"/><circle cx="70" cy="58" r="5.5" fill="#fde047"/>
+          <polygon points="52,73 56,82 60,73 64,82 68,73" fill="#ffffff"/>
+        </svg>`
+      },
+      {
+        zh: '熔岩蜥蜴', en: 'Lava Lizard',
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M24 92 Q24 34 60 30 Q96 34 96 92 Z" fill="#ea580c" stroke="#7c2d12" stroke-width="3.5"/>
+          <polygon points="52,30 60,12 68,30" fill="#facc15"/><polygon points="36,38 40,20 48,34" fill="#facc15"/><polygon points="84,38 80,20 72,34" fill="#facc15"/>
+          <circle cx="46" cy="58" r="7" fill="#fef08a"/><circle cx="46" cy="58" r="3.5" fill="#dc2626"/>
+          <circle cx="74" cy="58" r="7" fill="#fef08a"/><circle cx="74" cy="58" r="3.5" fill="#dc2626"/>
+          <path d="M42 78 Q60 88 78 78" stroke="#7c2d12" stroke-width="3.5" fill="none"/>
+        </svg>`
+      },
+      {
+        zh: '冰霜巨狼', en: 'Frost Wolf',
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="28,48 22,16 48,34" fill="#0284c7" stroke="#0c4a6e" stroke-width="3"/>
+          <polygon points="92,48 98,16 72,34" fill="#0284c7" stroke="#0c4a6e" stroke-width="3"/>
+          <path d="M26 62 L40 32 L80 32 L94 62 L76 96 L44 96 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="3.5"/>
+          <circle cx="46" cy="56" r="5.5" fill="#fef08a"/><circle cx="74" cy="56" r="5.5" fill="#fef08a"/>
+          <polygon points="54,68 66,68 60,76" fill="#0f172a"/>
+          <path d="M46 82 L54 76 L60 82 L66 76 L74 82" stroke="#ffffff" stroke-width="3" fill="none"/>
+        </svg>`
+      },
+      {
+        zh: '雷霆戰鷹', en: 'Thunder Hawk',
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M6 44 Q34 20 46 58 Q24 68 6 44 Z" fill="#eab308" stroke="#854d0e" stroke-width="3"/>
+          <path d="M114 44 Q86 20 74 58 Q96 68 114 44 Z" fill="#eab308" stroke="#854d0e" stroke-width="3"/>
+          <circle cx="60" cy="60" r="26" fill="#facc15" stroke="#854d0e" stroke-width="3.5"/>
+          <polygon points="50,34 60,16 70,34" fill="#ef4444"/>
+          <circle cx="49" cy="54" r="5" fill="#0f172a"/><circle cx="71" cy="54" r="5" fill="#0f172a"/>
+          <polygon points="50,64 70,64 60,82" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        zh: '黑暗騎士', en: 'Dark Knight',
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M32 98 L38 50 L82 50 L88 98 Z" fill="#334155" stroke="#0f172a" stroke-width="3.5"/>
+          <rect x="38" y="20" width="44" height="36" rx="12" fill="#475569" stroke="#0f172a" stroke-width="3.5"/>
+          <polygon points="38,24 26,10 44,18" fill="#a855f7"/><polygon points="82,24 94,10 76,18" fill="#a855f7"/>
+          <rect x="44" y="34" width="32" height="8" rx="3" fill="#0f172a"/>
+          <circle cx="52" cy="38" r="3" fill="#38bdf8"/><circle cx="68" cy="38" r="3" fill="#38bdf8"/>
+          <rect x="92" y="22" width="6" height="68" rx="3" fill="#c084fc" stroke="#581c87" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        zh: '深淵法師', en: 'Abyssal Mage',
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="60,10 34,42 86,42" fill="#581c87" stroke="#2e1065" stroke-width="3"/>
+          <path d="M28 102 L40 48 L80 48 L92 102 Z" fill="#6b21a8" stroke="#2e1065" stroke-width="3.5"/>
+          <circle cx="60" cy="46" r="14" fill="#1e1b4b"/>
+          <circle cx="54" cy="45" r="3.5" fill="#f43f5e"/><circle cx="66" cy="45" r="3.5" fill="#f43f5e"/>
+          <circle cx="96" cy="36" r="10" fill="#a855f7" stroke="#fde047" stroke-width="2.5"/>
+          <rect x="94" y="46" width="4" height="54" fill="#78350f"/>
+        </svg>`
+      },
+      {
+        zh: '魔龍王', en: 'Demon Dragon King',
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="6,36 32,14 38,62" fill="#991b1b" stroke="#450a0a" stroke-width="3"/>
+          <polygon points="114,36 88,14 82,62" fill="#991b1b" stroke="#450a0a" stroke-width="3"/>
+          <rect x="30" y="34" width="60" height="68" rx="18" fill="#7f1d1d" stroke="#450a0a" stroke-width="4"/>
+          <polygon points="36,34 22,8 50,28" fill="#facc15"/><polygon points="84,34 98,8 70,28" fill="#facc15"/>
+          <polygon points="50,30 60,14 70,30" fill="#f59e0b"/>
+          <circle cx="47" cy="56" r="6" fill="#fde047"/><circle cx="73" cy="56" r="6" fill="#fde047"/>
+          <path d="M42 78 L50 71 L60 78 L70 71 L78 78" stroke="#fde047" stroke-width="4" fill="none"/>
+        </svg>`
+      }
+    ];
+
+    function getHeroSVG(variant = 'normal') {
+      if (variant === 'legendary') {
+        return `<svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="54" fill="rgba(250, 204, 21, 0.24)" stroke="#facc15" stroke-width="3" stroke-dasharray="7 4"/>
+          <path d="M26 96 L36 52 L84 52 L94 96 Z" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+          <circle cx="60" cy="38" r="19" fill="#fde68a" stroke="#b45309" stroke-width="3"/>
+          <polygon points="40,24 49,10 60,21 71,10 80,24" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>
+          <circle cx="53" cy="38" r="3" fill="#1e293b"/><circle cx="67" cy="38" r="3" fill="#1e293b"/>
+          <path d="M54 46 Q60 51 66 46" stroke="#92400e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <rect x="92" y="18" width="7" height="66" rx="3.5" fill="#fef08a" stroke="#eab308" stroke-width="2"/>
+          <rect x="83" y="62" width="25" height="6" rx="3" fill="#f59e0b"/>
+        </svg>`;
+      }
+      if (variant === 'damaged') {
+        return `<svg viewBox="0 0 120 120">
+          <path d="M28 98 L36 54 L84 54 L92 98 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>
+          <path d="M42 54 L60 72 L78 54" fill="#60a5fa" opacity="0.55"/>
+          <circle cx="60" cy="40" r="18" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/>
+          <path d="M42 33 Q60 18 78 33 Z" fill="#1d4ed8"/>
+          <rect x="46" y="29" width="28" height="6" rx="2" fill="#f8fafc"/>
+          <circle cx="53" cy="41" r="2.8" fill="#0f172a"/><circle cx="67" cy="41" r="2.8" fill="#0f172a"/>
+          <rect x="90" y="26" width="6" height="58" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+          <rect x="82" y="64" width="22" height="5" rx="2" fill="#64748b"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 120 120">
+        <path d="M26 98 L35 52 L85 52 L94 98 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"/>
+        <path d="M44 52 L60 72 L76 52" fill="#93c5fd" opacity="0.7"/>
+        <circle cx="60" cy="39" r="18" fill="#ffedd5" stroke="#9a3412" stroke-width="3"/>
+        <path d="M41 32 Q60 15 79 32 Z" fill="#2563eb"/>
+        <circle cx="53" cy="40" r="3" fill="#0f172a"/><circle cx="67" cy="40" r="3" fill="#0f172a"/>
+        <path d="M55 47 Q60 51 65 47" stroke="#9a3412" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <rect x="90" y="20" width="6.5" height="64" rx="3" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+        <circle cx="93.2" cy="18" r="6" fill="#fde047"/>
+      </svg>`;
+    }
+
+    /* ==========================================================================
+       5. 遊戲核心狀態與儲存讀取
+       ========================================================================== */
+    const STORAGE_KEYS = {
+      lang: 'mh_pct_lang_v5',
+      muted: 'mh_pct_muted_v5',
+      bestTimed: 'mh_pct_best_timed_v5',
+      bestPractice: 'mh_pct_best_practice_v5'
+    };
+
+    const state = {
+      lang: 'zh',
+      mode: 'timed',
+      stage: 1,
+      hp: 100,
+      score: 100,
+      combo: 0,
+      maxCombo: 0,
+      slots: { whole: '', percentage: '', part: '' },
+      activeSlot: 'whole',
+      isLocked: false,
+      isPausedModal: false,
+      isFormatWarningModal: false,
+      currentQuestion: null,
+      currentStageHadError: false,
+      stageResults: [], // 記錄每關是一次通過還是修正後通過
+      questionStartTime: 0,
+      gameStartTime: 0,
+      timerInterval: null,
+      elapsedInterval: null,
+      remainingSec: 60,
+      finalTimeStr: '00:00',
+      stats: {
+        part: { attempts: 0, wrong: 0 },
+        percentage: { attempts: 0, wrong: 0 },
+        whole: { attempts: 0, wrong: 0 }
+      }
+    };
+
+    function loadPreferences() {
+      const savedLang = SafeStorage.getItem(STORAGE_KEYS.lang);
+      if (savedLang === 'en' || savedLang === 'zh') state.lang = savedLang;
+
+      const savedMuted = SafeStorage.getItem(STORAGE_KEYS.muted);
+      sfx.muted = savedMuted === '1';
+
+      updateBestScoreDisplay();
+      updateSoundButtonUI();
+    }
+
+    function updateBestScoreDisplay() {
+      const bTimed = parseInt(SafeStorage.getItem(STORAGE_KEYS.bestTimed) || '0', 10);
+      const bPrac = parseInt(SafeStorage.getItem(STORAGE_KEYS.bestPractice) || '0', 10);
+      document.getElementById('best-timed-val').textContent = isNaN(bTimed) ? 0 : bTimed;
+      document.getElementById('best-practice-val').textContent = isNaN(bPrac) ? 0 : bPrac;
+    }
+
+    function saveBestScore() {
+      const key = state.mode === 'timed' ? STORAGE_KEYS.bestTimed : STORAGE_KEYS.bestPractice;
+      const prev = parseInt(SafeStorage.getItem(key) || '0', 10);
+      if (state.score > prev) {
+        SafeStorage.setItem(key, String(state.score));
+      }
+      updateBestScoreDisplay();
+    }
+
+    function toggleSound() {
+      sfx.muted = !sfx.muted;
+      SafeStorage.setItem(STORAGE_KEYS.muted, sfx.muted ? '1' : '0');
+      updateSoundButtonUI();
+      if (!sfx.muted) sfx.click();
+    }
+
+    function updateSoundButtonUI() {
+      document.getElementById('btn-sound-toggle').textContent = sfx.muted ? '🔇' : '🔊';
+    }
+
+    function toggleLanguage() {
+      sfx.click();
+      state.lang = state.lang === 'zh' ? 'en' : 'zh';
+      SafeStorage.setItem(STORAGE_KEYS.lang, state.lang);
+      applyLanguage();
+    }
+
+    function t(key) {
+      return I18N[state.lang][key] || key;
+    }
+
+    function renderFormulasList(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const d = I18N[state.lang];
+      container.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 flex items-center gap-2.5 flex-wrap">
+          <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-2 py-0.5 rounded-md whitespace-nowrap">${d.tagPart}</span>
+          <span class="text-xs sm:text-sm font-extrabold text-slate-800">${d.formulaPartHTML}</span>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 flex items-center gap-2.5 flex-wrap">
+          <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-2 py-0.5 rounded-md whitespace-nowrap">${d.tagPct}</span>
+          <span class="text-xs sm:text-sm font-extrabold text-slate-800">${d.formulaPctHTML}</span>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 flex items-center gap-2.5 flex-wrap">
+          <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-2 py-0.5 rounded-md whitespace-nowrap">${d.tagWhole}</span>
+          <span class="text-xs sm:text-sm font-extrabold text-slate-800">${d.formulaWholeHTML}</span>
+        </div>
+      `;
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : 'en';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (typeof I18N[state.lang][key] === 'string') {
+          el.textContent = I18N[state.lang][key];
+        }
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (typeof I18N[state.lang][key] === 'string') {
+          el.setAttribute('placeholder', I18N[state.lang][key]);
+        }
+      });
+
+      renderFormulasList('home-formula-list');
+      renderFormulasList('popover-formula-list');
+      updateBriefingText();
+
+      if (document.getElementById('battle-screen').classList.contains('active')) {
+        refreshBattleLabelsOnly();
+      }
+      if (document.getElementById('result-screen').classList.contains('active')) {
+        renderResultScreen(state.hp > 0);
+      }
+    }
+
+    function selectMode(mode) {
+      sfx.click();
+      state.mode = mode;
+      const btnTimed = document.getElementById('seg-timed');
+      const btnPrac = document.getElementById('seg-practice');
+      if (mode === 'timed') {
+        btnTimed.className = 'mode-seg-btn active py-2 px-3 rounded-xl text-sm sm:text-base font-black text-indigo-700 bg-white shadow-sm cursor-pointer transition';
+        btnPrac.className = 'mode-seg-btn py-2 px-3 rounded-xl text-sm sm:text-base font-black text-slate-700 bg-transparent cursor-pointer transition';
+      } else {
+        btnPrac.className = 'mode-seg-btn active py-2 px-3 rounded-xl text-sm sm:text-base font-black text-indigo-700 bg-white shadow-sm cursor-pointer transition';
+        btnTimed.className = 'mode-seg-btn py-2 px-3 rounded-xl text-sm sm:text-base font-black text-slate-700 bg-transparent cursor-pointer transition';
+      }
+      updateBriefingText();
+    }
+
+    function updateBriefingText() {
+      const box = document.getElementById('dynamic-briefing');
+      if (box) {
+        box.innerHTML = state.mode === 'timed' ? t('briefingTimed') : t('briefingPractice');
+      }
+    }
+
+    /* ==========================================================================
+       6. 題目生成演算法 (包含 2-3 題「超過 100%」情境題打破看大小猜題迷思)
+       ========================================================================== */
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateQuestionForStage(stageNum, avoidKey = '') {
+      let type = 'part';
+      if (stageNum >= 5 && stageNum <= 7) type = 'percentage';
+      else if (stageNum >= 8) type = 'whole';
+
+      // 在第 3、6、9 關設定「超過 100%」情境題，訓練學生依語意判斷基準量
+      const isOver100Stage = (stageNum === 3 || stageNum === 6 || stageNum === 9);
+
+      const standardPcts = [10, 20, 25, 30, 40, 50, 60, 75, 80];
+      const over100Pcts = [120, 125, 140, 150, 160];
+      const baseWholes = [60, 80, 100, 120, 140, 160, 180, 200, 240, 250, 300, 400, 500];
+
+      let whole = 100;
+      let pct = 20;
+      let part = 20;
+      let guard = 0;
+
+      while (guard < 60) {
+        guard++;
+        pct = isOver100Stage ? pickRandom(over100Pcts) : pickRandom(standardPcts);
+        whole = pickRandom(baseWholes);
+        if ((whole * pct) % 100 === 0) {
+          part = (whole * pct) / 100;
+          const key = `${whole}-${pct}-${part}`;
+          const validRatio = isOver100Stage ? (part > whole) : (part > 0 && part < whole);
+          if (validRatio && key !== avoidKey) break;
+        }
+      }
+
+      const answer = type === 'part' ? part : (type === 'percentage' ? pct : whole);
+      return {
+        type,
+        isOver100: isOver100Stage,
+        whole,
+        pct,
+        part,
+        answer,
+        key: `${whole}-${pct}-${part}`,
+        storyIdx: Math.floor(Math.random() * 3),
+        monster: MONSTERS[(stageNum - 1) % MONSTERS.length]
+      };
+    }
+
+    /* ==========================================================================
+       7. 兩段式 HKDSE 公開試標準設問生成 (第一行條件敘述，第二行獨立設問句，零問號與零劇透)
+       ========================================================================== */
+    function buildContextStoryHTML(q) {
+      const idx = q.storyIdx;
+      let conditionLine = '';
+      let questionLine = '';
+
+      if (state.lang === 'zh') {
+        if (q.isOver100) {
+          if (q.type === 'part') {
+            const items = [
+              [`去年魔法學院共有 ${q.whole} 名學徒，今年報名人數是去年的 ${q.pct}%。`, `求今年報名參加的學徒人數。`],
+              [`某件魔法護甲的原本防禦力為 ${q.whole} 點，經過精煉後防禦力提升至原來的 ${q.pct}%。`, `求精煉後的防禦力（單位：點）。`],
+              [`某瓶治療藥水原本容量為 ${q.whole} mL，濃縮調配後的魔力值為原來的 ${q.pct}%。`, `求濃縮調配後的魔力值。`]
+            ];
+            [conditionLine, questionLine] = items[idx];
+          } else if (q.type === 'percentage') {
+            const items = [
+              [`某城鎮去年的冒險者人數為 ${q.whole} 名，今年增至 ${q.part} 名。`, `求今年冒險者人數佔去年人數的百分數。`],
+              [`某把聖劍的原始攻擊力為 ${q.whole} 點，覺醒後的攻擊力達到 ${q.part} 點。`, `求覺醒後攻擊力佔原始攻擊力的百分數。`],
+              [`某公會上月收集了 ${q.whole} 顆魔晶，本月則收集了 ${q.part} 顆魔晶。`, `求本月收集的魔晶數目佔上月的百分數。`]
+            ];
+            [conditionLine, questionLine] = items[idx];
+          } else {
+            const items = [
+              [`今年參加魔法試煉的人數有 ${q.part} 名，是去年參加人數的 ${q.pct}%。`, `求去年參加魔法試煉的人數。`],
+              [`某件寶物現時的拍賣價為 ${q.part} 枚金幣，相當於其原本成本的 ${q.pct}%。`, `求該寶物的原本成本（單位：枚金幣）。`],
+              [`勇者強化後的生命值為 ${q.part} 點，是強化前生命值的 ${q.pct}%。`, `求勇者強化前的生命值（單位：點）。`]
+            ];
+            [conditionLine, questionLine] = items[idx];
+          }
+        } else {
+          if (q.type === 'part') {
+            const items = [
+              [`某元素藥水瓶的容量為 ${q.whole} mL，瓶內注入了 ${q.pct}% 的魔力液。`, `求瓶內魔力液的體積（單位：mL）。`],
+              [`某魔法寶箱內共有 ${q.whole} 枚金幣，勇者獲賞賜當中 ${q.pct}% 的金幣。`, `求勇者獲得的金幣數目。`],
+              [`某城鎮防禦結界的最大能量值為 ${q.whole} 點，魔物攻擊削弱了 ${q.pct}% 的能量。`, `求被削弱的能量值（單位：點）。`]
+            ];
+            [conditionLine, questionLine] = items[idx];
+          } else if (q.type === 'percentage') {
+            const items = [
+              [`某魔法學院共有 ${q.whole} 名學徒，其中 ${q.part} 名為火系法師。`, `求火系法師佔學徒總數的百分數。`],
+              [`某軍械庫藏有 ${q.whole} 把武器，當中 ${q.part} 把附有聖光魔力。`, `求附有聖光魔力的武器佔全部武器的百分數。`],
+              [`某試煉塔共有 ${q.whole} 層，勇者目前已成功突破 ${q.part} 層。`, `求勇者已突破的層數佔總層數的百分數。`]
+            ];
+            [conditionLine, questionLine] = items[idx];
+          } else {
+            const items = [
+              [`勇者在地下城尋獲 ${q.part} 顆魔晶，佔該層魔晶總數的 ${q.pct}%。`, `求該層原有的魔晶總數。`],
+              [`某魔導書已修復 ${q.part} 頁，佔全書總頁數的 ${q.pct}%。`, `求該魔導書的總頁數。`],
+              [`某騎士團派出 ${q.part} 名精銳出征，佔騎士團總人數的 ${q.pct}%。`, `求騎士團的總人數。`]
+            ];
+            [conditionLine, questionLine] = items[idx];
+          }
+        }
+      } else {
+        if (q.isOver100) {
+          if (q.type === 'part') {
+            const items = [
+              [`Last year, a magic academy had ${q.whole} apprentices. This year's enrollment is ${q.pct}% of last year's.`, `Find the number of apprentices enrolled this year.`],
+              [`The original defense of an armor was ${q.whole} points. After forging, its defense became ${q.pct}% of the original.`, `Find the defense of the armor after forging.`],
+              [`A healing potion had an original volume of ${q.whole} mL. After concentration, its potency became ${q.pct}% of the original.`, `Find the potency after concentration.`]
+            ];
+            [conditionLine, questionLine] = items[idx];
+          } else if (q.type === 'percentage') {
+            const items = [
+              [`A town had ${q.whole} adventurers last year, and the number rose to ${q.part} this year.`, `Find the number of adventurers this year as a percentage of last year's.`],
+              [`The base attack of a sacred sword was ${q.whole} points, and its awakened attack reached ${q.part} points.`, `Find the awakened attack as a percentage of the base attack.`],
+              [`A guild collected ${q.whole} mana crystals last month and ${q.part} mana crystals this month.`, `Find this month's crystals as a percentage of last month's.`]
+            ];
+            [conditionLine, questionLine] = items[idx];
+          } else {
+            const items = [
+              [`There are ${q.part} participants in this year's trial, which is ${q.pct}% of last year's participants.`, `Find the number of participants last year.`],
+              [`The current auction price of a relic is ${q.part} gold coins, which is ${q.pct}% of its original cost.`, `Find the original cost of the relic.`],
+              [`A hero's boosted HP is ${q.part} points, representing ${q.pct}% of the hero's HP before boosting.`, `Find the hero's HP before boosting.`]
+            ];
+            [conditionLine, questionLine] = items[idx];
+          }
+        } else {
+          if (q.type === 'part') {
+            const items = [
+              [`The capacity of a potion bottle is ${q.whole} mL, and ${q.pct}% of it is filled with magic liquid.`, `Find the volume of the magic liquid (in mL).`],
+              [`A treasure chest contains ${q.whole} gold coins in total, and a hero receives ${q.pct}% of them.`, `Find the number of gold coins the hero receives.`],
+              [`The maximum energy of a town barrier is ${q.whole} units, and a monster drains ${q.pct}% of it.`, `Find the amount of energy drained.`]
+            ];
+            [conditionLine, questionLine] = items[idx];
+          } else if (q.type === 'percentage') {
+            const items = [
+              [`There are ${q.whole} apprentices in a magic academy, of whom ${q.part} are fire mages.`, `Find the percentage of apprentices who are fire mages.`],
+              [`An armory stores ${q.whole} weapons, and ${q.part} of them are enchanted.`, `Find the percentage of weapons that are enchanted.`],
+              [`A trial tower has ${q.whole} floors, and a hero has cleared ${q.part} floors.`, `Find the percentage of floors cleared by the hero.`]
+            ];
+            [conditionLine, questionLine] = items[idx];
+          } else {
+            const items = [
+              [`A hero collects ${q.part} mana crystals, which is ${q.pct}% of all crystals on that floor.`, `Find the total number of mana crystals on that floor.`],
+              [`${q.part} pages of a spellbook have been restored, which is ${q.pct}% of the whole book.`, `Find the total number of pages in the spellbook.`],
+              [`A knight order dispatches ${q.part} elite knights, representing ${q.pct}% of its members.`, `Find the total number of members in the knight order.`]
+            ];
+            [conditionLine, questionLine] = items[idx];
+          }
+        }
+      }
+
+      return `
+        <div class="quest-header-tag">${t('questBriefTag')}</div>
+        <div class="quest-line-condition">${conditionLine}</div>
+        <div class="quest-line-question">${questionLine}</div>
+      `;
+    }
+
+    /* ==========================================================================
+       8. 畫面切換、Timer 控制與自訂 CSS 中途退出彈窗 (零原生 confirm/alert)
+       ========================================================================== */
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+
+      const inBattle = screenId === 'battle-screen';
+      const hintBtn = document.getElementById('btn-formula-hint');
+      const hintIcon = document.getElementById('hint-icon');
+      document.getElementById('btn-home-top').style.display = inBattle ? 'inline-flex' : 'none';
+      hintBtn.style.display = inBattle ? 'inline-flex' : 'none';
+      hintBtn.disabled = state.mode === 'timed';
+      hintIcon.textContent = state.mode === 'timed' ? '🔒' : '💡';
+      document.getElementById('formula-popover').classList.remove('open');
+    }
+
+    function toggleFormulaPopover() {
+      if (state.mode === 'timed') return;
+      sfx.click();
+      document.getElementById('formula-popover').classList.toggle('open');
+    }
+
+    function clearTimers() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      if (state.elapsedInterval) {
+        clearInterval(state.elapsedInterval);
+        state.elapsedInterval = null;
+      }
+    }
+
+    function requestQuitToHome() {
+      sfx.click();
+      state.isPausedModal = true;
+      const overlay = document.getElementById('quit-confirm-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function cancelQuitToHome() {
+      sfx.click();
+      state.isPausedModal = false;
+      const overlay = document.getElementById('quit-confirm-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function confirmQuitToHome() {
+      sfx.click();
+      state.isPausedModal = false;
+      clearTimers();
+      document.getElementById('quit-confirm-overlay').classList.add('hidden');
+      document.getElementById('quit-confirm-overlay').classList.remove('flex');
+      document.getElementById('error-modal-overlay').classList.add('hidden');
+      document.getElementById('error-modal-overlay').classList.remove('flex');
+      showScreen('start-screen');
+    }
+
+    function formatMMSS(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startGame() {
+      sfx.init();
+      sfx.click();
+      clearTimers();
+
+      state.stage = 1;
+      state.hp = 100;
+      state.score = 100;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.slots = { whole: '', percentage: '', part: '' };
+      state.activeSlot = 'whole';
+      state.isLocked = false;
+      state.isPausedModal = false;
+      state.isFormatWarningModal = false;
+      state.currentStageHadError = false;
+      state.stageResults = [];
+      state.gameStartTime = Date.now();
+      state.stats = {
+        part: { attempts: 0, wrong: 0 },
+        percentage: { attempts: 0, wrong: 0 },
+        whole: { attempts: 0, wrong: 0 }
+      };
+
+      document.getElementById('error-modal-overlay').classList.add('hidden');
+      document.getElementById('error-modal-overlay').classList.remove('flex');
+      document.getElementById('quit-confirm-overlay').classList.add('hidden');
+      document.getElementById('quit-confirm-overlay').classList.remove('flex');
+      document.getElementById('hud-elapsed').textContent = '00:00';
+      document.getElementById('timer-wrapper').style.display = state.mode === 'timed' ? 'flex' : 'none';
+
+      showScreen('battle-screen');
+
+      state.elapsedInterval = setInterval(() => {
+        if (state.isPausedModal) return;
+        const sec = Math.floor((Date.now() - state.gameStartTime) / 1000);
+        document.getElementById('hud-elapsed').textContent = formatMMSS(sec);
+      }, 500);
+
+      loadStage(1, '', true);
+    }
+
+    function loadStage(stageNum, avoidKey = '', isFreshStage = true) {
+      state.stage = stageNum;
+      state.slots = { whole: '', percentage: '', part: '' };
+      state.activeSlot = 'whole';
+      state.isLocked = false;
+      state.isFormatWarningModal = false;
+      if (isFreshStage) {
+        state.currentStageHadError = false;
+      }
+      state.currentQuestion = generateQuestionForStage(stageNum, avoidKey);
+      state.questionStartTime = Date.now();
+
+      renderCurrentStage();
+      startQuestionTimer();
+    }
+
+    function startQuestionTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      if (state.mode !== 'timed') return;
+
+      state.remainingSec = 60;
+      updateTimerUI();
+
+      state.timerInterval = setInterval(() => {
+        if (state.isLocked || state.isPausedModal) return;
+        state.remainingSec -= 1;
+        updateTimerUI();
+        if (state.remainingSec <= 0) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+          handleWrongAnswer(true, false);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const pct = Math.max(0, (state.remainingSec / 60) * 100);
+      const fill = document.getElementById('timer-fill');
+      fill.style.width = `${pct}%`;
+      fill.style.background = state.remainingSec > 20 ? '#22c55e' : (state.remainingSec > 10 ? '#f59e0b' : '#ef4444');
+      document.getElementById('timer-text').textContent = `${state.remainingSec}s`;
+    }
+
+    function updateHeroHPUI() {
+      document.getElementById('hero-hp-text').textContent = `${state.hp}%`;
+      const bar = document.getElementById('hero-hp-bar');
+      bar.style.width = `${state.hp}%`;
+      bar.style.background = state.hp > 40 ? '#22c55e' : (state.hp > 20 ? '#f59e0b' : '#ef4444');
+    }
+
+    function getElementDisplayName(slotKey) {
+      if (slotKey === 'whole') return t('labelWhole');
+      if (slotKey === 'percentage') return t('labelPercentage');
+      return t('labelPart');
+    }
+
+    function refreshBattleLabelsOnly() {
+      const q = state.currentQuestion;
+      if (!q) return;
+
+      document.getElementById('monster-name').textContent = state.lang === 'zh' ? q.monster.zh : q.monster.en;
+      document.getElementById('quest-banner').textContent = I18N[state.lang].questBanner(state.stage);
+      document.getElementById('context-story-box').innerHTML = buildContextStoryHTML(q);
+      renderThreeElementSlots();
+      updateRatioBar(false);
+    }
+
+    function renderCurrentStage() {
+      const q = state.currentQuestion;
+      if (!q) return;
+
+      document.getElementById('hud-stage').textContent = `${state.stage}/10`;
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-combo').textContent = state.combo;
+      document.getElementById('keypad-stage-tag').textContent = `Lv.${state.stage}`;
+
+      updateHeroHPUI();
+      document.getElementById('hero-sprite-box').innerHTML = getHeroSVG(state.hp < 100 ? 'damaged' : 'normal');
+
+      document.getElementById('monster-name').textContent = state.lang === 'zh' ? q.monster.zh : q.monster.en;
+      document.getElementById('monster-hp-text').textContent = '100%';
+      document.getElementById('monster-hp-bar').style.width = '100%';
+      const monsterBox = document.getElementById('monster-sprite-box');
+      monsterBox.classList.remove('anim-defeat');
+      monsterBox.innerHTML = q.monster.svg;
+
+      // 零題型劇透：橫幅僅顯示第 X 關・試煉戰場
+      document.getElementById('quest-banner').textContent = I18N[state.lang].questBanner(state.stage);
+      document.getElementById('context-story-box').innerHTML = buildContextStoryHTML(q);
+
+      renderThreeElementSlots();
+      updateRatioBar(false);
+    }
+
+    /* ==========================================================================
+       9. 零劇透三格平等輸入 + 「下一格 ➔」單手跳格 + 填滿三格解鎖確認鍵
+       ========================================================================== */
+    function selectElementSlot(slotKey) {
+      if (state.isLocked) return;
+      sfx.switchSlot();
+      state.activeSlot = slotKey;
+      renderThreeElementSlots();
+    }
+
+    function advanceNextSlot() {
+      if (state.isLocked) return;
+      sfx.switchSlot();
+      const order = ['whole', 'percentage', 'part'];
+      const curIdx = order.indexOf(state.activeSlot);
+      state.activeSlot = order[(curIdx + 1) % order.length];
+      renderThreeElementSlots();
+    }
+
+    function renderThreeElementSlots() {
+      const slotKeys = ['whole', 'percentage', 'part'];
+      slotKeys.forEach(key => {
+        const card = document.getElementById(`card-${key}`);
+        const valEl = document.getElementById(`val-${key}`);
+        const isFocused = state.activeSlot === key;
+        const rawVal = state.slots[key];
+
+        card.classList.toggle('active-focus', isFocused);
+
+        if (rawVal === '') {
+          valEl.innerHTML = isFocused
+            ? `<span class="blink-bar">▍</span>`
+            : `<span class="empty-dash">—</span>`;
+        } else {
+          valEl.textContent = rawVal;
+        }
+      });
+
+      const activeName = getElementDisplayName(state.activeSlot);
+      document.getElementById('keypad-target-prompt').textContent = `${t('promptPrefix')}${activeName}`;
+
+      const readout = document.getElementById('keypad-readout');
+      const curVal = state.slots[state.activeSlot];
+      const isPctSlot = state.activeSlot === 'percentage';
+
+      if (isPctSlot) {
+        readout.innerHTML = curVal === ''
+          ? `<span class="placeholder">—</span><span class="fixed-pct">%</span>`
+          : `<span>${curVal}</span><span class="fixed-pct">%</span>`;
+      } else {
+        readout.innerHTML = curVal === ''
+          ? `<span class="placeholder">—</span>`
+          : `<span>${curVal}</span>`;
+      }
+
+      // 填滿三格才解鎖「確認送出」按鈕，防止半途誤按
+      const allFilled = state.slots.whole !== '' && state.slots.percentage !== '' && state.slots.part !== '';
+      const submitBtn = document.getElementById('btn-submit-answer');
+      const submitIcon = document.getElementById('submit-btn-icon');
+      const submitText = document.getElementById('submit-btn-text');
+
+      submitBtn.disabled = !allFilled || state.isLocked;
+      if (allFilled) {
+        submitIcon.textContent = '⚔️';
+        submitText.textContent = t('submitReadyText');
+      } else {
+        submitIcon.textContent = '🔒';
+        submitText.textContent = t('submitLockedText');
+      }
+    }
+
+    function pressDigit(d) {
+      if (state.isLocked) return;
+      sfx.click();
+      const cur = state.slots[state.activeSlot];
+      if (cur.length >= 7) return;
+      if (cur === '0') {
+        state.slots[state.activeSlot] = d;
+      } else {
+        state.slots[state.activeSlot] = cur + d;
+      }
+      renderThreeElementSlots();
+      updateRatioBar(false);
+    }
+
+    function pressDecimal() {
+      if (state.isLocked) return;
+      sfx.click();
+      const cur = state.slots[state.activeSlot];
+      if (cur.includes('.') || cur.length >= 6) return;
+      state.slots[state.activeSlot] = cur === '' ? '0.' : cur + '.';
+      renderThreeElementSlots();
+      updateRatioBar(false);
+    }
+
+    function clearInput() {
+      if (state.isLocked) return;
+      sfx.click();
+      state.slots[state.activeSlot] = '';
+      renderThreeElementSlots();
+      updateRatioBar(false);
+    }
+
+    function backspaceInput() {
+      if (state.isLocked) return;
+      sfx.click();
+      state.slots[state.activeSlot] = state.slots[state.activeSlot].slice(0, -1);
+      renderThreeElementSlots();
+      updateRatioBar(false);
+    }
+
+    /* ==========================================================================
+       10. 動態比例條合理性檢核 (含超過 100% 警示與第 7-10 關鷹架漸撤)
+       ========================================================================== */
+    function updateRatioBar(forceReveal) {
+      const labelEl = document.getElementById('ratio-bar-label');
+      const warnEl = document.getElementById('sanity-warn-badge');
+      const fillEl = document.getElementById('ratio-fill');
+
+      const isBossStage = state.stage >= 7;
+      if (isBossStage && !forceReveal) {
+        labelEl.textContent = t('ratioFadedLabel');
+        warnEl.classList.remove('visible');
+        fillEl.classList.remove('warn-amber');
+        fillEl.style.width = '0%';
+        return;
+      }
+
+      labelEl.textContent = t('ratioActiveLabel');
+      const wVal = parseFloat(state.slots.whole);
+      const pVal = parseFloat(state.slots.part);
+      const pctVal = parseFloat(state.slots.percentage);
+
+      let ratioPct = 0;
+      let isOver100 = false;
+
+      if (!isNaN(wVal) && wVal > 0 && !isNaN(pVal)) {
+        ratioPct = (pVal / wVal) * 100;
+        if (pVal > wVal) isOver100 = true;
+      } else if (!isNaN(pctVal)) {
+        ratioPct = pctVal;
+        if (pctVal > 100) isOver100 = true;
+      }
+
+      const clamped = Math.max(0, Math.min(100, ratioPct));
+      fillEl.style.width = `${clamped}%`;
+      fillEl.classList.toggle('warn-amber', isOver100);
+      warnEl.classList.toggle('visible', isOver100);
+    }
+
+    /* ==========================================================================
+       11. 三層精準教學診斷 (層級一：已知條件位置錯誤；層級二：算錯＋高對比直式分數；層級三：小數格式友善提醒)
+       ========================================================================== */
+    function submitAnswer() {
+      if (state.isLocked) return;
+      if (state.slots.whole === '' || state.slots.percentage === '' || state.slots.part === '') return;
+
+      const q = state.currentQuestion;
+      if (!q) return;
+
+      const uWhole = parseFloat(state.slots.whole);
+      const uPct = parseFloat(state.slots.percentage);
+      const uPart = parseFloat(state.slots.part);
+
+      // 層級三（格式友善提醒）：若學生在百分數欄誤填小數（例如把 25% 填成 0.25）
+      if (!isNaN(uPct) && uPct > 0 && uPct < 2 && Math.abs(uPct * 100 - q.pct) < 0.001) {
+        showFormatReminderModal(uPct, q.pct);
+        return;
+      }
+
+      state.isLocked = true;
+      renderThreeElementSlots();
+      updateRatioBar(true);
+
+      state.stats[q.type].attempts += 1;
+
+      const isAllCorrect = (Math.abs(uWhole - q.whole) < 0.001) &&
+                           (Math.abs(uPct - q.pct) < 0.001) &&
+                           (Math.abs(uPart - q.part) < 0.001);
+      if (isAllCorrect) {
+        handleCorrectAnswer();
+        return;
+      }
+
+      // 檢查題目給的兩個已知數是否皆正確填入對應格子
+      const knownKeys = ['whole', 'percentage', 'part'].filter(k => k !== q.type);
+      const userMap = { whole: uWhole, percentage: uPct, part: uPart };
+      const isKnownCorrect = knownKeys.every(k => Math.abs(userMap[k] - q[k]) < 0.001);
+
+      handleWrongAnswer(false, !isKnownCorrect);
+    }
+
+    function showFormatReminderModal(enteredDecimal, expectedPct) {
+      sfx.formatWarn();
+      state.isLocked = true;
+      state.isFormatWarningModal = true;
+
+      const card = document.getElementById('error-dialog-card');
+      card.className = 'bg-white rounded-3xl w-full max-w-lg p-5 sm:p-6 shadow-2xl border-t-8 border-amber-500 flex flex-col gap-3';
+
+      const header = document.getElementById('error-dialog-header');
+      header.className = 'text-lg sm:text-xl font-black text-amber-700 flex items-center gap-2';
+      document.getElementById('error-dialog-icon').textContent = '💡';
+      document.getElementById('error-dialog-title-text').textContent = t('formatDialogTitle');
+
+      const detailEl = document.getElementById('error-formula-detail');
+      detailEl.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed';
+
+      const tipEl = document.getElementById('error-calc-tip');
+      const retryBtn = document.getElementById('btn-retry-question');
+      retryBtn.className = 'w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white border-none rounded-2xl py-3 font-black text-base cursor-pointer';
+      document.getElementById('retry-btn-label').textContent = t('retryFormatBtn');
+
+      if (state.lang === 'zh') {
+        detailEl.innerHTML = `你在【百分數 (Percentage)】欄位輸入了小數 <b>${enteredDecimal}</b>，但欄位右側已經附有 <b>%</b> 符號囉！`;
+        tipEl.textContent = `💡 格式小提醒：因為格子已自帶「%」，請直接輸入百分數的分子數字「${expectedPct}」（顯示為 ${expectedPct}%），無需轉換成小數！`;
+      } else {
+        detailEl.innerHTML = `You entered the decimal <b>${enteredDecimal}</b> in the [Percentage] field, which already has a <b>%</b> symbol attached!`;
+        tipEl.textContent = `💡 Format Tip: Enter "${expectedPct}" directly (which displays as ${expectedPct}%) instead of converting to a decimal.`;
+      }
+
+      const overlay = document.getElementById('error-modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function handleCorrectAnswer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+
+      // 記錄該關卡戰況（一次通過 vs 修正後通過）
+      state.stageResults.push({
+        stage: state.stage,
+        firstTry: !state.currentStageHadError
+      });
+
+      const elapsedSec = (Date.now() - state.questionStartTime) / 1000;
+      const speedBonus = (state.mode === 'timed' && elapsedSec <= 20) ? 20 : 0;
+
+      state.score += (50 + speedBonus);
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      if (state.combo >= 3) sfx.combo();
+      else sfx.correct();
+
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-combo').textContent = state.combo;
+
+      const beam = document.getElementById('magic-beam');
+      beam.classList.remove('fire');
+      void beam.offsetWidth;
+      beam.classList.add('fire');
+
+      setTimeout(() => {
+        document.getElementById('monster-hp-bar').style.width = '0%';
+        document.getElementById('monster-hp-text').textContent = '0%';
+        document.getElementById('monster-sprite-box').classList.add('anim-defeat');
+      }, 280);
+
+      const toast = document.getElementById('success-toast');
+      toast.textContent = speedBonus > 0 ? t('hitSpeed') : t('hitNormal');
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        if (state.stage >= 10) {
+          finishGame(true);
+        } else {
+          loadStage(state.stage + 1, state.currentQuestion.key, true);
+        }
+      }, 1050);
+    }
+
+    function buildVerticalFractionHTML(numerator, denominator, extraMultiplier = '', resultText = '') {
+      return `
+        <div class="v-frac-equation">
+          <span class="v-frac">
+            <span class="v-frac-num">${numerator}</span>
+            <span class="v-frac-den">${denominator}</span>
+          </span>
+          ${extraMultiplier ? `<span>${extraMultiplier}</span>` : ''}
+          <span>=</span>
+          <span class="v-frac-ans">${resultText}</span>
+        </div>
+      `;
+    }
+
+    function handleWrongAnswer(isTimeout, isMisplacedKnown) {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+
+      sfx.wrong();
+      state.isFormatWarningModal = false;
+      state.currentStageHadError = true;
+
+      const q = state.currentQuestion;
+      if (isTimeout) state.stats[q.type].attempts += 1;
+      state.stats[q.type].wrong += 1;
+
+      state.combo = 0;
+      state.hp = Math.max(0, state.hp - 20);
+      document.getElementById('hud-combo').textContent = '0';
+      updateHeroHPUI();
+      document.getElementById('hero-sprite-box').innerHTML = getHeroSVG('damaged');
+
+      const app = document.getElementById('app-container');
+      app.classList.remove('shake-active');
+      void app.offsetWidth;
+      app.classList.add('shake-active');
+
+      if (state.hp <= 0) {
+        setTimeout(() => finishGame(false), 650);
+        return;
+      }
+
+      const card = document.getElementById('error-dialog-card');
+      card.className = 'bg-white rounded-3xl w-full max-w-lg p-5 sm:p-6 shadow-2xl border-t-8 border-rose-600 flex flex-col gap-3';
+      const header = document.getElementById('error-dialog-header');
+      header.className = 'text-lg sm:text-xl font-black text-rose-700 flex items-center gap-2';
+      document.getElementById('error-dialog-icon').textContent = '💥';
+
+      const detailEl = document.getElementById('error-formula-detail');
+      detailEl.className = 'bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed';
+
+      const tipEl = document.getElementById('error-calc-tip');
+      const retryBtn = document.getElementById('btn-retry-question');
+      retryBtn.className = 'w-full bg-gradient-to-r from-rose-600 to-pink-600 text-white border-none rounded-2xl py-3 font-black text-base cursor-pointer disabled:opacity-50';
+      document.getElementById('retry-btn-label').textContent = t('retryBtn');
+
+      const titleTextEl = document.getElementById('error-dialog-title-text');
+
+      if (isMisplacedKnown && !isTimeout) {
+        // 層級一：讀題／已知條件位置錯誤
+        titleTextEl.textContent = t('errorDialogMisplacedTitle');
+        if (state.lang === 'zh') {
+          detailEl.innerHTML = `<b>讀題診斷：題目給的兩個已知條件位置不正確！</b>請先找出題目已知的兩個數值並放入正確欄位。<br><span class="text-sm text-slate-600">（本題正確拆解：整體 = <b>${q.whole}</b>，百分數 = <b>${q.pct}%</b>，部分 = <b>${q.part}</b>）</span>`;
+          tipEl.textContent = '💡 讀題技巧：找出代表「基準／原本／總數（100%）」的量填入【整體 (Whole)】，再把「佔／其中／變化後」的量填入【部分 (Part)】！';
+        } else {
+          detailEl.innerHTML = `<b>Reading Diagnostic: The two given values from the brief were not placed in their exact corresponding slots!</b><br><span class="text-sm text-slate-600">(Correct breakdown: Whole = <b>${q.whole}</b>, Percentage = <b>${q.pct}%</b>, Part = <b>${q.part}</b>)</span>`;
+          tipEl.textContent = '💡 Reading Tip: Put the baseline/total amount (100%) into [Whole], and the compared/subset amount into [Part]!';
+        }
+      } else {
+        // 層級二：已知條件拆解正確，計算未知目標有誤（高對比上下直式分數）
+        titleTextEl.textContent = t('errorDialogTitle');
+        if (state.lang === 'zh') {
+          const prefix = isTimeout ? `${t('timeoutMsg')}<br>` : '✅ <b>條件拆解完全正確！</b>但最後計算出的未知數有誤，請檢視公式：<br>';
+          if (q.type === 'part') {
+            detailEl.innerHTML = `${prefix}正確公式：<b>部分 (Part) = 整體 (Whole) × 百分數 (Percentage)</b>
+              <div class="v-frac-equation"><span>${q.whole} × ${q.pct}% =</span><span class="v-frac-ans">${q.part}</span></div>`;
+            tipEl.textContent = '💡 計算機提示：先按整體數值，再按「×」及百分數（如 25% 或 0.25），切勿按成除法喔！';
+          } else if (q.type === 'percentage') {
+            detailEl.innerHTML = `${prefix}正確公式：<b>百分數 (Percentage) = 部分 (Part) ÷ 整體 (Whole) × 100%</b>
+              ${buildVerticalFractionHTML(q.part, q.whole, '× 100%', `${q.pct}%`)}`;
+            tipEl.textContent = '💡 計算機提示：記得是「部分 ÷ 整體 × 100%」，千萬別按反成整體除以部分！';
+          } else {
+            detailEl.innerHTML = `${prefix}正確公式：<b>整體 (Whole) = 部分 (Part) ÷ 百分數 (Percentage)</b>
+              ${buildVerticalFractionHTML(q.part, `${q.pct}%`, '', `${q.whole}`)}`;
+            tipEl.textContent = '💡 計算機提示：求整體要用「部分 ÷ 百分數」，不是相乘喔！';
+          }
+        } else {
+          const prefix = isTimeout ? `${t('timeoutMsg')}<br>` : '✅ <b>Given values identified correctly!</b> Review the calculation formula below:<br>';
+          if (q.type === 'part') {
+            detailEl.innerHTML = `${prefix}Formula: <b>Part = Whole × Percentage</b>
+              <div class="v-frac-equation"><span>${q.whole} × ${q.pct}% =</span><span class="v-frac-ans">${q.part}</span></div>`;
+            tipEl.textContent = '💡 Calculator Tip: Multiply Whole by Percentage—do not divide!';
+          } else if (q.type === 'percentage') {
+            detailEl.innerHTML = `${prefix}Formula: <b>Percentage = Part ÷ Whole × 100%</b>
+              ${buildVerticalFractionHTML(q.part, q.whole, '× 100%', `${q.pct}%`)}`;
+            tipEl.textContent = '💡 Calculator Tip: Remember Part ÷ Whole × 100%—do not reverse the order!';
+          } else {
+            detailEl.innerHTML = `${prefix}Formula: <b>Whole = Part ÷ Percentage</b>
+              ${buildVerticalFractionHTML(q.part, `${q.pct}%`, '', `${q.whole}`)}`;
+            tipEl.textContent = '💡 Calculator Tip: Divide Part by Percentage to find Whole—do not multiply!';
+          }
+        }
+      }
+
+      retryBtn.disabled = true;
+      const overlay = document.getElementById('error-modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      setTimeout(() => {
+        retryBtn.disabled = false;
+      }, 600);
+    }
+
+    function confirmRetryQuestion() {
+      sfx.click();
+      const overlay = document.getElementById('error-modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+
+      if (state.isFormatWarningModal) {
+        // 小數格式友善提醒：不扣血、不換題，直接將焦點切換到百分數欄位讓學生修改
+        state.isLocked = false;
+        state.isFormatWarningModal = false;
+        state.activeSlot = 'percentage';
+        renderThreeElementSlots();
+        return;
+      }
+
+      loadStage(state.stage, state.currentQuestion.key, false);
+    }
+
+    /* ==========================================================================
+       12. 結算畫面與教師批改戰況摘要渲染
+       ========================================================================== */
+    function finishGame(isCleared) {
+      clearTimers();
+      const totalSec = Math.floor((Date.now() - state.gameStartTime) / 1000);
+      state.finalTimeStr = formatMMSS(totalSec);
+
+      if (isCleared) {
+        sfx.victory();
+        saveBestScore();
+      } else {
+        sfx.gameover();
+      }
+
+      showScreen('result-screen');
+      renderResultScreen(isCleared);
+    }
+
+    function renderResultScreen(isCleared) {
+      const heroBox = document.getElementById('result-hero-svg');
+      const titleEl = document.getElementById('result-title');
+      const subEl = document.getElementById('result-subtitle');
+      const reminderEl = document.getElementById('gameover-formula-reminder');
+      const playAgainEl = document.getElementById('play-again-text');
+
+      if (isCleared) {
+        const isPerfect = state.hp === 100;
+        heroBox.innerHTML = getHeroSVG(isPerfect ? 'legendary' : 'damaged');
+        titleEl.className = isPerfect
+          ? 'text-2xl sm:text-3xl font-black tracking-wide text-amber-500'
+          : 'text-2xl sm:text-3xl font-black tracking-wide text-blue-600';
+        titleEl.textContent = isPerfect ? t('perfectTitle') : t('clearedTitle');
+        subEl.textContent = isPerfect ? t('perfectSub') : t('clearedSub');
+        reminderEl.classList.add('hidden');
+        playAgainEl.textContent = t('playAgainBtn');
+      } else {
+        heroBox.innerHTML = getHeroSVG('damaged');
+        titleEl.className = 'text-2xl sm:text-3xl font-black tracking-wide text-rose-600';
+        titleEl.textContent = t('gameoverTitle');
+        subEl.textContent = t('gameoverSub');
+        playAgainEl.textContent = t('retryAllBtn');
+
+        const q = state.currentQuestion;
+        reminderEl.classList.remove('hidden');
+        if (q) {
+          if (q.type === 'part') reminderEl.innerHTML = `🔮 ${I18N[state.lang].formulaPartHTML}`;
+          else if (q.type === 'percentage') reminderEl.innerHTML = `🔮 ${I18N[state.lang].formulaPctHTML}`;
+          else reminderEl.innerHTML = `🔮 ${I18N[state.lang].formulaWholeHTML}`;
+        }
+      }
+
+      // 三大題型掌握度診斷
+      const mGrid = document.getElementById('mastery-grid');
+      const titles = I18N[state.lang].masteryTitles;
+      mGrid.innerHTML = ['part', 'percentage', 'whole'].map(tp => {
+        const st = state.stats[tp];
+        let badge = '';
+        if (st.attempts === 0) {
+          badge = state.lang === 'zh' ? '⏳ 尚未挑戰' : '⏳ Not Reached';
+        } else if (st.wrong === 0) {
+          badge = state.lang === 'zh' ? '⭐⭐⭐ 完美掌握' : '⭐⭐⭐ Mastered';
+        } else if (st.wrong === 1) {
+          badge = state.lang === 'zh' ? '⭐⭐ 良好（1 次失誤）' : '⭐⭐ Good (1 Miss)';
+        } else {
+          badge = state.lang === 'zh' ? `⚠️ 需多練習（${st.wrong} 次失誤）` : `⚠️ Needs Practice (${st.wrong} Misses)`;
+        }
+        return `
+          <div class="bg-slate-50 border border-slate-300 rounded-xl p-2 flex flex-col gap-0.5">
+            <div class="text-xs font-extrabold text-slate-600">${titles[tp]}</div>
+            <div class="text-sm font-black text-slate-900">${badge}</div>
+          </div>
+        `;
+      }).join('');
+
+      // 教師檢核總覽（本次試煉戰況摘要）
+      const firstTryCount = state.stageResults.filter(r => r.firstTry).length;
+      const correctedList = state.stageResults.filter(r => !r.firstTry).map(r => r.stage);
+      const logBox = document.getElementById('battle-log-summary');
+
+      if (state.lang === 'zh') {
+        const correctedStr = correctedList.length > 0
+          ? `${correctedList.length} 題（第 ${correctedList.join('、')} 關）`
+          : '0 題（全數一次過關！）';
+        logBox.innerHTML = `📊 <b>本次試煉戰況摘要：</b>一次通過：<span class="text-emerald-700">${firstTryCount} 題</span> ｜ 修正後通過：<span class="text-amber-700">${correctedStr}</span>`;
+      } else {
+        const correctedStr = correctedList.length > 0
+          ? `${correctedList.length} (Stage ${correctedList.join(', ')})`
+          : '0 (All First-Try Clears!)';
+        logBox.innerHTML = `📊 <b>Trial Battle Summary:</b> First-Try Clears: <span class="text-emerald-700">${firstTryCount}</span> | Corrected Clears: <span class="text-amber-700">${correctedStr}</span>`;
+      }
+
+      document.getElementById('rec-mode-val').textContent = state.mode === 'timed'
+        ? `⏱️ ${t('modeTimed')}`
+        : `🧘 ${t('modePractice')}`;
+      document.getElementById('rec-score-val').textContent = state.score;
+      document.getElementById('rec-time-val').textContent = state.finalTimeStr || '00:00';
+      document.getElementById('rec-combo-val').textContent = state.maxCombo;
+    }
+
+    /* ==========================================================================
+       13. 啟動初始化
+       ========================================================================== */
+    window.onload = function () {
+      loadPreferences();
+      applyLanguage();
+    };
+  </script>
+</body>
+</html>
